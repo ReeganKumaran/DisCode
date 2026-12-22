@@ -9,6 +9,9 @@ Some the features of this application are
 <li>Real-time communication between a client and a server using Socket.io.</li>
 <li>Uses RESTful Web Service for serve different platforms.</li>
 <li>I am currently working on integrating mongoDB, mongoose to store the messages.</li>
+<li>Typing indicator, live online-user count and connection status.</li>
+<li>Unique usernames per room, input validation and automatic rejoin after a reconnect.</li>
+<li>Responsive layout for phones and keyboard/screen-reader friendly markup.</li>
 </ul>
 
 # Working Procedure:
@@ -31,7 +34,7 @@ information about the code.
 <pre> <code>
   npm install
   npm start
-  Go to <a>http://localhost:3000/</a>
+  Go to <a>http://localhost:3000/</a> (set PORT to use a different port)
   </code>
 </pre>
 Feel free to play with it.
@@ -43,6 +46,4 @@ Feel free to play with it.
 
 <img width="856" alt="image" src="https://user-images.githubusercontent.com/88477312/204710395-82a9d61d-bc26-4bda-b06f-aabcdd9974c7.png">
 </p>
-
-
-"# DisCode" 
+ 

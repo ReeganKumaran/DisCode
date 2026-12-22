@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="description" content="DisCode - real-time chat rooms for developers" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css"
@@ -13,13 +13,15 @@
     <link rel="stylesheet" href="./css/styles.css" />
     <title>DisCode App</title>
   </head>
-  <body>
+  <body class="join-page">
     <div class="join-container">
       <header class="join-header">
-        <h1><i class="fas fa-coffee"></i> DisCode</h1>
+        <h1><i class="fas fa-coffee" aria-hidden="true"></i> DisCode</h1>
+        <p class="join-tagline">Real-time chat rooms for developers</p>
       </header>
       <main class="join-main">
-        <form action="chat.html">
+        <div id="join-error" class="alert alert-error" role="alert" hidden></div>
+        <form id="join-form" action="chat.html" novalidate>
           <div class="form-control">
             <label for="username">Username</label>
             <input
@@ -27,8 +29,12 @@
               name="username"
               id="username"
               placeholder="Enter username..."
+              maxlength="20"
+              autocomplete="nickname"
+              aria-describedby="username-hint"
               required
             />
+            <small id="username-hint" class="hint">Up to 20 characters.</small>
           </div>
           <div class="form-control">
             <label for="room">Room</label>
@@ -41,15 +47,16 @@
               <option value="Java">Java</option>
             </select>
           </div>
-          <button type="submit" class="btn">Join Chat</button>
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Join Chat
+          </button>
         </form>
-        <h3
-          class="fas"
-          style="text-align: center; width: 100%; padding-top: 10px"
-        >
-          Made with <i class="fas fa-heart" style="color: #a03a3d"></i> By Prince.
-        </h3>
       </main>
+      <footer class="join-footer">
+        Made with <i class="fas fa-heart" aria-hidden="true"></i
+        ><span class="sr-only">love</span> by Prince.
+      </footer>
     </div>
+    <script src="./js/join.js"></script>
   </body>
 </html>
