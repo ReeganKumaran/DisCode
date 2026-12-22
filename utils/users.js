@@ -3,6 +3,23 @@ const users = [];
 const MAX_USERNAME_LENGTH = 20;
 const ROOMS = ["JavaScript", "GoLang", "C++", "Python", "Ruby", "Java"];
 
+// Find a user in a room by name, ignoring case:
+function findByName(username, room) {
+  const name = username.trim().toLowerCase();
+  return users.find(
+    (user) => user.room === room && user.username.toLowerCase() === name
+  );
+}
+
+// Find the earlier connection of a browser session that is rejoining:
+function findStaleUser(username, room, session) {
+  if (typeof username !== "string" || typeof session !== "string" || !session) {
+    return undefined;
+  }
+  const user = findByName(username, room);
+  return user && user.session === session ? user : undefined;
+}
+
 // Validate join details. Returns an error message, or null when valid.
 function validateJoin(username, room) {
   if (typeof username !== "string" || username.trim() === "") {
@@ -17,20 +34,15 @@ function validateJoin(username, room) {
   if (!ROOMS.includes(room)) {
     return "Please choose one of the available rooms.";
   }
-  const taken = users.some(
-    (user) =>
-      user.room === room &&
-      user.username.toLowerCase() === username.trim().toLowerCase()
-  );
-  if (taken) {
+  if (findByName(username, room)) {
     return `The name "${username.trim()}" is already taken in ${room}.`;
   }
   return null;
 }
 
 // Join user to chat:
-function joinUser(id, username, room) {
-  const user = { id, username: username.trim(), room };
+function joinUser(id, username, room, session) {
+  const user = { id, username: username.trim(), room, session };
   users.push(user);
 
   return user;
@@ -50,15 +62,16 @@ function userLeft(id) {
   }
 }
 
-// Get room users:
+// Get room users (without the session, which must stay private):
 function getRoomUsers(room) {
-  return users.filter((user) => user.room === room);
+  return users
+    .filter((user) => user.room === room)
+    .map(({ id, username, room }) => ({ id, username, room }));
 }
 
 module.exports = {
-  ROOMS,
-  MAX_USERNAME_LENGTH,
   validateJoin,
+  findStaleUser,
   joinUser,
   getCurrentUser,
   userLeft,

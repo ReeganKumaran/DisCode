@@ -5,6 +5,7 @@ const socketio = require("socket.io");
 const formatMessage = require("./utils/messages");
 const {
   validateJoin,
+  findStaleUser,
   getCurrentUser,
   joinUser,
   userLeft,
@@ -31,9 +32,20 @@ function emitRoomUsers(room) {
 
 // Run when client connects:
 io.on("connection", (socket) => {
-  socket.on("joinRoom", ({ username, room } = {}) => {
+  socket.on("joinRoom", (details) => {
     // A socket can only be in one room at a time.
     if (getCurrentUser(socket.id)) return;
+
+    const { username, room, session } = details || {};
+
+    // After a network drop the old connection can linger until it times out.
+    // Let the same browser session take its place instead of refusing the name.
+    const stale = findStaleUser(username, room, session);
+    if (stale) {
+      userLeft(stale.id);
+      const staleSocket = io.sockets.sockets.get(stale.id);
+      if (staleSocket) staleSocket.disconnect(true);
+    }
 
     const error = validateJoin(username, room);
     if (error) {
@@ -41,8 +53,18 @@ io.on("connection", (socket) => {
       return;
     }
 
-    const user = joinUser(socket.id, username, room);
+    const user = joinUser(socket.id, username, room, session);
     socket.join(user.room);
+
+    // The room never saw this user leave, so there is nothing to announce;
+    // only clear a typing indicator the old connection may have left behind.
+    if (stale) {
+      socket.broadcast
+        .to(user.room)
+        .emit("typing", { username: user.username, isTyping: false });
+      emitRoomUsers(user.room);
+      return;
+    }
 
     // Welcome current user:
     socket.emit(

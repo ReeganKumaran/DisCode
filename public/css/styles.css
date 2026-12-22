@@ -484,12 +484,19 @@ input[type="text"]:disabled {
     padding: 12px;
   }
 
-  .chat-header .btn-label,
+  .chat-header {
+    padding: 12px 16px;
+  }
+
+  .chat-header h1 {
+    font-size: 20px;
+  }
+
   .chat-header .btn {
     font-size: 14px;
   }
 
-  .message {
+  .chat-messages .message:not(.message-bot) {
     max-width: 92%;
   }
 }

@@ -11,6 +11,8 @@ const emptyState = document.getElementById("empty-state");
 
 const BOT_NAME = "DisCode";
 const TYPING_TIMEOUT = 2000;
+const SESSION_KEY = "discode:session";
+const JOIN_ERROR_KEY = "discode:joinError";
 
 // Get username and room from URL:
 const params = new URLSearchParams(location.search);
@@ -22,6 +24,30 @@ if (!username || !room) {
   location.replace("index.html");
 }
 
+// Identifies this tab, so the server can tell a reconnect from someone else
+// using the same name.
+function getSession() {
+  try {
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved) return saved;
+  } catch (e) {
+    // Storage may be disabled; the id then lasts until the page is closed.
+  }
+
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+
+  try {
+    sessionStorage.setItem(SESSION_KEY, id);
+  } catch (e) {
+    // See above.
+  }
+  return id;
+}
+
+const session = getSession();
+
 // Only connect when there is something to join.
 const socket = io({ autoConnect: Boolean(username && room) });
 
@@ -30,11 +56,18 @@ const socket = io({ autoConnect: Boolean(username && room) });
 socket.on("connect", () => {
   setStatus("online", "Online");
   setComposerEnabled(true);
-  socket.emit("joinRoom", { username, room });
+  socket.emit("joinRoom", { username, room, session });
 });
 
-socket.on("disconnect", () => {
-  setStatus("offline", "Reconnecting...");
+socket.on("disconnect", (reason) => {
+  // The client does not retry when the server closed the connection, which
+  // happens when this session was opened in another tab.
+  setStatus(
+    "offline",
+    reason === "io server disconnect"
+      ? "Disconnected, reload to rejoin"
+      : "Reconnecting..."
+  );
   setComposerEnabled(false);
   typingUsers.clear();
   renderTyping();
@@ -47,7 +80,12 @@ socket.on("connect_error", () => {
 // Join was refused (e.g. username already taken): return to the form.
 socket.on("joinError", (message) => {
   socket.disconnect();
-  location.replace(`index.html?error=${encodeURIComponent(message)}`);
+  try {
+    sessionStorage.setItem(JOIN_ERROR_KEY, message);
+  } catch (e) {
+    // Without storage the form simply opens without the explanation.
+  }
+  location.replace("index.html");
 });
 
 // Get room and users:

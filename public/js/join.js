@@ -4,6 +4,7 @@ const roomSelect = document.getElementById("room");
 const errorBox = document.getElementById("join-error");
 
 const STORAGE_KEY = "discode:lastJoin";
+const JOIN_ERROR_KEY = "discode:joinError";
 
 function showError(message) {
   errorBox.textContent = message;
@@ -20,10 +21,14 @@ try {
 }
 
 // Show an error passed back from the chat page (e.g. name already taken):
-const params = new URLSearchParams(location.search);
-if (params.get("error")) {
-  showError(params.get("error"));
-  history.replaceState(null, "", location.pathname);
+try {
+  const joinError = sessionStorage.getItem(JOIN_ERROR_KEY);
+  if (joinError) {
+    showError(joinError);
+    sessionStorage.removeItem(JOIN_ERROR_KEY);
+  }
+} catch (e) {
+  // Ignore unavailable storage.
 }
 
 usernameInput.focus();
